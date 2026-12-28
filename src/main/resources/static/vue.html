@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>Shop Vue版</title>
+<style>body{font-family:sans-serif;max-width:720px;margin:40px auto;padding:0 16px}li{margin:8px 0}input{margin:4px}</style>
+<script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script></head>
+<body><div id="app">
+<h1>Shop 商品列表 (Vue3)</h1>
+<div><input v-model="form.name" placeholder="商品名">
+<input v-model.number="form.priceCents" type="number" placeholder="价格(分)">
+<input v-model.number="form.stock" type="number" placeholder="库存">
+<button @click="add">新增商品</button></div>
+<p>{{msg}}</p>
+<ul><li v-for="p in products" :key="p.id">
+#{{p.id}} {{p.name}} ￥{{(p.priceCents/100).toFixed(2)}} 库存{{p.stock}}
+<button @click="order(p.id)">下单1件</button></li></ul>
+<p v-if="!products.length">暂无商品</p>
+</div>
+<script>
+const {createApp}=Vue;
+createApp({
+  data(){return{products:[],msg:'',form:{name:'',priceCents:0,stock:0}}},
+  methods:{
+    async load(){try{const r=await fetch('/api/products?page=1&size=50');if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();this.products=d.records||[];}catch(e){this.msg='加载失败 '+e.message;}},
+    async add(){const r=await fetch('/api/products',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(this.form)});this.msg=r.ok?'新增成功':'新增失败 '+r.status;this.load();},
+    async order(id){const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({productId:id,quantity:1})});this.msg=r.ok?'下单成功':'下单失败 '+r.status;this.load();}
+  },
+  mounted(){this.load();}
+}).mount('#app');
+</script></body></html>
