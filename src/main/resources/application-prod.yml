@@ -1,0 +1,6 @@
+shop:
+  pay:
+    secret: ${PAY_SECRET}
+logging:
+  level:
+    com.example.shop: INFO
