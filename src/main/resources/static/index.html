@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>Shop 商品</title>
+<style>body{font-family:sans-serif;max-width:720px;margin:40px auto;padding:0 16px}li{margin:8px 0}button{margin-left:8px}input{margin:4px}</style></head>
+<body><h1>Shop 商品列表</h1>
+<div><input id="name" placeholder="商品名"><input id="price" type="number" placeholder="价格(分)"><input id="stock" type="number" placeholder="库存">
+<button onclick="add()">新增商品</button></div>
+<p id="msg"></p><ul id="list"></ul>
+<script>
+const $=id=>document.getElementById(id);
+async function load(){
+  try{
+  const r=await fetch('/api/products?page=1&size=50'); const d=await r.json();
+  const ul=$('list'); ul.textContent='';
+  if(!d.records.length){const li=document.createElement('li');li.textContent='暂无商品';ul.appendChild(li);}
+  for(const p of d.records){
+    const li=document.createElement('li');
+    li.textContent=`#${p.id} ${p.name} ￥${(p.priceCents/100).toFixed(2)} 库存${p.stock} `;
+    const b=document.createElement('button'); b.textContent='下单1件';
+    b.onclick=()=>order(p.id); li.appendChild(b); ul.appendChild(li);
+  }
+  }catch(e){ $('msg').textContent='加载失败 '+e.message; }
+}
+async function add(){
+  const r=await fetch('/api/products',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({name:$('name').value,priceCents:+$('price').value,stock:+$('stock').value})});
+  $('msg').textContent=r.ok?'新增成功':'新增失败 '+r.status; load();
+}
+async function order(id){
+  const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({productId:id,quantity:1})});
+  $('msg').textContent=r.ok?'下单成功':'下单失败 '+r.status; load();
+}
+load();
+</script></body></html>
