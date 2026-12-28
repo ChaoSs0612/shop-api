@@ -1,0 +1,6 @@
+shop:
+  pay:
+    secret: ${APP_SECRET:changeme}
+logging:
+  level:
+    com.example.shop: DEBUG
